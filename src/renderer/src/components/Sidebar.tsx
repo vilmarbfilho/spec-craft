@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  BookMarkedIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   FolderClosedIcon,
@@ -39,7 +40,8 @@ export function Sidebar() {
   const project = useAppStore((s) => s.project)
   const settings = useAppStore((s) => s.settings)
   const appInfo = useAppStore((s) => s.appInfo)
-  const { openProject, closeProject, removeRecent, setDialog } = useAppStore.getState()
+  const libraryActive = useAppStore((s) => s.view === 'library')
+  const { openProject, closeProject, removeRecent, setDialog, setView } = useAppStore.getState()
   const [filter, setFilter] = useState('')
   const [collapsed, setCollapsed] = useState<Record<SpecStatus, boolean>>({
     draft: false,
@@ -127,6 +129,18 @@ export function Sidebar() {
           </Button>
         )}
 
+        {project && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={libraryActive}
+            className={cn('app-no-drag w-full justify-start', libraryActive && 'bg-accent text-accent-foreground')}
+            onClick={() => setView(libraryActive ? 'specs' : 'library')}
+          >
+            <BookMarkedIcon /> {t('sidebar.library')}
+          </Button>
+        )}
+
         {project && project.specs.length > 4 && (
           <div className="relative">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -183,7 +197,7 @@ export function Sidebar() {
 
 function SpecItem({ spec }: { spec: SpecSummary }) {
   const { t } = useTranslation()
-  const selected = useAppStore((s) => s.selectedSlug === spec.slug)
+  const selected = useAppStore((s) => s.view === 'specs' && s.selectedSlug === spec.slug)
   const select = useAppStore((s) => s.select)
   const { done, total } = spec.progress
   const pct = total > 0 ? Math.round((done / total) * 100) : 0

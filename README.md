@@ -21,6 +21,7 @@ editor that saves plain Markdown, and export granular prompts for AI coding agen
 - **Sidebar** — specs grouped by status (Draft / In Progress / Done) with a progress bar from `tasks.md`.
 - **Editor** — WYSIWYG Markdown (TipTap): checklists, code blocks and GitHub-style callouts, saved as plain `.md`.
 - **Export** — "next pending task" (recommended), "all pending" or manual batches; the prompt tells the agent to tick the exact checkbox in `tasks.md` when done.
+- **Prompt library** — save, tag, search and copy reusable prompts; stored as Markdown in `specs/.prompts/` or a custom folder.
 - **i18n & themes** — pt-BR, English and Español; light, dark or system.
 
 ## Scripts
@@ -29,7 +30,7 @@ editor that saves plain Markdown, and export granular prompts for AI coding agen
 |---|---|
 | `npm run dev` | Run the app with hot reload |
 | `npm run typecheck` | Strict TS check (main/preload and renderer) |
-| `npm test` | Unit + integration tests (parser, prompt, frontmatter, Markdown round-trip, SpecService, watcher) |
+| `npm test` | Unit + integration tests (parser, prompt, frontmatter, Markdown round-trip, SpecService, watcher, prompt library) |
 | `npm run build` | Typecheck + production build to `out/` |
 | `npm run dist` / `dist:mac` / `dist:win` / `dist:linux` | Package installers with electron-builder into `dist/` |
 
@@ -60,12 +61,14 @@ src/
     tasks.ts       Checklist parser (nesting, sections, fenced code ignored), progress, selections
     prompt.ts      Deterministic AI prompt builder
     slug.ts        Module name validation/slugify (portable, Windows-reserved names)
+    prompt-library.ts Prompt validation, tag normalization, (de)serialization, dir resolution, search
   main/        Electron main process — the only place that touches the disk
     index.ts         Window, security (sandbox, CSP, offline network block), single instance
     ipc.ts           ipcMain.handle registrations (errors returned as data with codes)
     spec-service.ts  Project/specs/templates operations, optimistic concurrency, path guards
     watcher.ts       chokidar watcher, debounced, ignores the app's own writes
-    settings-store.ts JSON settings in userData (language, theme, recents)
+    prompt-library-service.ts Prompt library CRUD on disk (validation, conflicts, folder checks)
+    settings-store.ts JSON settings in userData (language, theme, recents, prompt library location)
     builtin-templates.ts Localized built-in templates (standard, minimal)
   preload/     contextBridge API (`window.api`)
   renderer/    React UI (Tailwind 4 + shadcn/ui on Radix, TipTap, i18next, zustand)
@@ -83,6 +86,14 @@ src/
   `specs/.templates/<name>/{requirements,design,tasks}.template.md` (placeholders `{{module}}`,
   `{{title}}`, `{{date}}`, `{{requirements}}`; optional frontmatter is merged into generated files).
   *Templates → Customize* copies a built-in into the project.
+- **Prompt library.** One Markdown file per prompt (`<id>.md`, random hex id) with YAML
+  frontmatter (`id`, `title`, `tags`, `description`, `created_at`, `updated_at`) and the prompt as
+  the body — readable and versionable. *Settings → Prompt library* picks the folder:
+  `specs/.prompts/` in the open project (default, created on demand, hidden from the spec list) or a
+  custom folder shared by all projects and usable without a project (never created implicitly).
+  Changing the location does not move existing prompts. Search is case- and accent-insensitive over
+  title, description, body and tags; tag filters combine with AND. Saves use the same `mtime`
+  conflict check as specs; unreadable files are skipped (and counted), never deleted.
 - **Callouts.** GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`)
   render as styled blocks while staying plain Markdown on disk.
 - **Offline.** No network calls; the main process cancels any non-local request and the CSP blocks

@@ -42,6 +42,16 @@ const api = {
   clipboard: {
     write: (text: string) => invoke('clipboard:write', text)
   },
+  prompts: {
+    location: () => invoke('prompts:location'),
+    pickDir: () => invoke('prompts:pickDir'),
+    list: () => invoke('prompts:list'),
+    get: (id: string) => invoke('prompts:get', id),
+    create: (input: IpcArgs<'prompts:create'>[0]) => invoke('prompts:create', input),
+    update: (input: IpcArgs<'prompts:update'>[0]) => invoke('prompts:update', input),
+    remove: (id: string) => invoke('prompts:delete', id),
+    reveal: () => invoke('prompts:reveal')
+  },
   /** Subscribes to file-system events; returns an unsubscribe function. */
   onFsEvent: (listener: (event: FsEvent) => void): (() => void) => {
     const wrapped = (_e: IpcRendererEvent, event: FsEvent): void => listener(event)
