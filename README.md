@@ -62,12 +62,14 @@ src/
     prompt.ts      Deterministic AI prompt builder
     slug.ts        Module name validation/slugify (portable, Windows-reserved names)
     prompt-library.ts Prompt validation, tag normalization, (de)serialization, dir resolution, search
+    guided-spec.ts Guided wizard: draft schema/migration, validation, vagueness hints, Markdown builder
   main/        Electron main process — the only place that touches the disk
     index.ts         Window, security (sandbox, CSP, offline network block), single instance
     ipc.ts           ipcMain.handle registrations (errors returned as data with codes)
     spec-service.ts  Project/specs/templates operations, optimistic concurrency, path guards
     watcher.ts       chokidar watcher, debounced, ignores the app's own writes
     prompt-library-service.ts Prompt library CRUD on disk (validation, conflicts, folder checks)
+    draft-service.ts Guided-wizard drafts in specs/.drafts (autosave, conflicts, corrupted files skipped)
     settings-store.ts JSON settings in userData (language, theme, recents, prompt library location)
     builtin-templates.ts Localized built-in templates (standard, minimal)
   preload/     contextBridge API (`window.api`)
@@ -94,6 +96,17 @@ src/
   Changing the location does not move existing prompts. Search is case- and accent-insensitive over
   title, description, body and tags; tag filters combine with AND. Saves use the same `mtime`
   conflict check as specs; unreadable files are skipped (and counted), never deleted.
+- **Guided wizard (assisted SDD).** *New spec → Guided* walks through 9 steps — name, problem &
+  goal, scope (in/out), user stories (*As a / I want / so that*), acceptance criteria
+  (*WHEN/IF … THEN … SHALL*), quality attributes, architecture & contracts, tasks and a review of the
+  three files — each with a short "why it matters" and an example. Only required answers block the
+  next step; vague wording ("fast", "improve", "etc.") gets a non-blocking hint with a measurable
+  rewrite. No LLM is involved: the spec is built deterministically from the answers only, stories and
+  criteria are numbered (`US-1`, `AC-1`), the task skeleton is suggested from them, and skipped
+  sections get an explicit `> [!NOTE]` "To be defined" marker instead of invented text. Answers are
+  autosaved to `specs/.drafts/<id>.json` (versioned with `schemaVersion`, same `mtime` conflict
+  check), can be resumed later and are deleted once the spec is created. Guided is the default mode
+  for projects without specs; *Quick* keeps the template-based form.
 - **Callouts.** GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`)
   render as styled blocks while staying plain Markdown on disk.
 - **Offline.** No network calls; the main process cancels any non-local request and the CSP blocks

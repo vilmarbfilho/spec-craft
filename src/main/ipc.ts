@@ -2,6 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeTheme, shell } fr
 import type { IpcArgs, IpcChannel, IpcReturn } from '@shared/ipc'
 import { FS_EVENT_CHANNEL } from '@shared/ipc'
 import type { FsEvent, IpcResult } from '@shared/types'
+import { DraftService } from './draft-service'
 import { toErrorShape } from './errors'
 import { PromptLibraryService } from './prompt-library-service'
 import { settingsStore } from './settings-store'
@@ -31,6 +32,8 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
     settings: settingsStore.get().promptLibrary,
     projectRoot: service.projectRoot
   }))
+
+  const drafts = new DraftService(() => service.projectRoot)
 
   app.on('before-quit', () => void watcher.stop())
 
@@ -79,6 +82,17 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
   handle('spec:write', (input) => service.writeSpecFile(input))
   handle('spec:setStatus', (slug, status) => service.setStatus(slug, status))
   handle('spec:create', (input) => service.createSpec(input))
+  handle('spec:createGuided', async (input) => {
+    const summary = await service.createGuidedSpec(input)
+    // The draft has served its purpose once the module exists.
+    await drafts.deleteQuietly(input?.draft?.id)
+    return summary
+  })
+
+  handle('drafts:list', () => drafts.list())
+  handle('drafts:get', (id) => drafts.get(id))
+  handle('drafts:save', (input) => drafts.save(input))
+  handle('drafts:delete', (id) => drafts.delete(id))
 
   handle('templates:list', (language) => service.listTemplates(language))
   handle('templates:eject', (id, name, language) => service.ejectBuiltinTemplate(id, name, language))

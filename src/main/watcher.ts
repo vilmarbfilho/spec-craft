@@ -1,7 +1,7 @@
 import { watch, type FSWatcher } from 'chokidar'
 import { readFile } from 'node:fs/promises'
 import { join, normalize, relative, sep } from 'node:path'
-import { PROMPTS_DIR, SPEC_FILE_KINDS, SPECS_DIR, type FsEvent, type SpecFileKind } from '@shared/types'
+import { DRAFTS_DIR, PROMPTS_DIR, SPEC_FILE_KINDS, SPECS_DIR, type FsEvent, type SpecFileKind } from '@shared/types'
 import type { SpecService } from './spec-service'
 
 const DEBOUNCE_MS = 150
@@ -27,17 +27,18 @@ export class SpecsWatcher {
     await this.stop()
     root = normalize(root)
     const specsDir = join(root, SPECS_DIR)
-    const promptsDir = join(specsDir, PROMPTS_DIR)
+    // Neither the prompt library nor wizard drafts ever affect the sidebar.
+    const privateDirs = [join(specsDir, PROMPTS_DIR), join(specsDir, DRAFTS_DIR)]
     this.watcher = watch(root, {
       ignoreInitial: true,
       depth: 3,
       // Only the project root itself and anything under specs/ are relevant
-      // (except the prompt library, which never affects the sidebar).
+      // (except the private folders above).
       // chokidar hands matchers forward-slash paths even on Windows, so
       // normalize to native separators before comparing.
       ignored: (raw: string) => {
         const path = normalize(raw)
-        if (path === promptsDir || path.startsWith(promptsDir + sep)) return true
+        if (privateDirs.some((dir) => path === dir || path.startsWith(dir + sep))) return true
         return !(path === root || path === specsDir || path.startsWith(specsDir + sep))
       },
       awaitWriteFinish: { stabilityThreshold: 120, pollInterval: 40 }

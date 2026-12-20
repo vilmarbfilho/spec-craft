@@ -20,6 +20,8 @@ export const SPECS_DIR = 'specs'
 export const TEMPLATES_DIR = '.templates'
 /** Name of the project-local prompt library folder inside `specs/`. */
 export const PROMPTS_DIR = '.prompts'
+/** Name of the project-local folder holding guided-wizard drafts inside `specs/`. */
+export const DRAFTS_DIR = '.drafts'
 
 export interface SpecFrontmatter {
   module: string
@@ -100,6 +102,101 @@ export interface CreateSpecInput {
   templateId: string
   requirements: string[]
   /** Language used to pick localized built-in templates. */
+  language: Language
+}
+
+// ------------------------------------------------------- guided wizard (SDD)
+
+/** `when` → "WHEN … THEN … SHALL", `if` → "IF … THEN … SHALL". */
+export type CriterionKind = 'when' | 'if'
+
+export interface GuidedCriterion {
+  /** Local id, only used as a React key. */
+  id: string
+  kind: CriterionKind
+  condition: string
+  behavior: string
+}
+
+export interface GuidedStory {
+  id: string
+  role: string
+  want: string
+  benefit: string
+  criteria: GuidedCriterion[]
+}
+
+export interface GuidedTask {
+  id: string
+  text: string
+}
+
+export interface GuidedPhase {
+  id: string
+  title: string
+  tasks: GuidedTask[]
+}
+
+export interface GuidedNonFunctional {
+  performance: string
+  security: string
+  accessibility: string
+}
+
+/** Answers of the guided wizard, persisted as JSON in `specs/.drafts/<id>.json`. */
+export interface GuidedDraft {
+  schemaVersion: number
+  /** Random hex id, also the file name. */
+  id: string
+  createdAt: string
+  updatedAt: string
+  /** Index of the step the user was on (to resume). */
+  step: number
+  title: string
+  slug: string
+  slugTouched: boolean
+  problem: string
+  goal: string
+  scopeIn: string[]
+  scopeOut: string[]
+  stories: GuidedStory[]
+  nonFunctional: GuidedNonFunctional
+  components: string
+  interfaces: string
+  rules: string[]
+  phases: GuidedPhase[]
+}
+
+export interface DraftSummary {
+  id: string
+  title: string
+  slug: string
+  step: number
+  updatedAt: string
+  mtimeMs: number
+}
+
+export interface DraftListResult {
+  drafts: DraftSummary[]
+  /** Files in `.drafts` that could not be read (ignored, never deleted). */
+  skipped: number
+}
+
+export interface DraftFile {
+  draft: GuidedDraft
+  mtimeMs: number
+}
+
+export interface SaveDraftInput {
+  draft: GuidedDraft
+  /** mtime observed at the last read/save; null means "not saved yet". */
+  expectedMtimeMs: number | null
+  /** Overwrite even if the file changed on disk since it was read. */
+  force?: boolean
+}
+
+export interface CreateGuidedSpecInput {
+  draft: GuidedDraft
   language: Language
 }
 
@@ -196,6 +293,7 @@ export type AppErrorCode =
   | 'INVALID_PROMPT'
   | 'PROMPT_DIR_MISSING'
   | 'PROMPT_DIR_UNWRITABLE'
+  | 'INVALID_DRAFT'
   | 'IO'
 
 export interface AppErrorShape {

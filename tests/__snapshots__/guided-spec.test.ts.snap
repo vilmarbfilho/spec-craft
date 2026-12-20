@@ -1,0 +1,268 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildGuidedSpec > generates the three files from a complete draft (en) 1`] = `
+{
+  "design": "# Password reset — Technical Design
+
+## Context
+
+Users reset their password alone; reset tickets drop by 80%.
+
+## Architecture
+
+ResetController → TokenService → Mailer
+
+## Architectural rules
+
+> [!IMPORTANT]
+> Rules every implementation of this module must follow (patterns, layers, naming, forbidden dependencies).
+
+- Never log tokens
+
+## Data model
+
+> [!NOTE]
+> To be defined.
+
+## Interfaces / API
+
+POST /password-reset
+
+POST /password-reset/confirm
+
+## Error handling
+
+> [!NOTE]
+> To be defined.
+
+## Testing strategy
+
+- Every acceptance criterion (AC-1, AC-2) is covered by at least one automated test.
+",
+  "requirements": "# Password reset — Requirements
+
+## Overview
+
+**Problem**
+
+Users who forget their password open support tickets and wait up to 2 days.
+
+**Goal and success criteria**
+
+Users reset their password alone; reset tickets drop by 80%.
+
+## Scope
+
+- Reset by e-mail link
+- Expiring tokens
+
+## User stories
+
+- **US-1** — **As a** registered user, **I want** to reset my password by e-mail, **so that** I regain access without support.
+- **US-2** — **As a** security officer, **I want** tokens to be single use, **so that** leaked links are useless.
+
+## Acceptance criteria
+
+- **AC-1** (US-1) WHEN the user requests a reset THEN the system SHALL send a link valid for 30 minutes.
+- **AC-2** (US-2) IF a token was already used THEN the system SHALL reject it with an error message.
+
+## Non-functional requirements
+
+- **Performance:** E-mail sent in under 5 s
+- **Security:** Tokens hashed at rest
+- **Accessibility:** To be defined.
+
+## Out of scope
+
+- SMS reset
+",
+  "tasks": "# Password reset — Tasks
+
+## Phase 1 — Backend
+
+- [ ] Token service
+
+## Phase 2
+
+- [ ] Tests for AC-1 and AC-2
+",
+}
+`;
+
+exports[`buildGuidedSpec > generates the three files from a complete draft (es) 1`] = `
+{
+  "design": "# Password reset — Diseño Técnico
+
+## Contexto
+
+Users reset their password alone; reset tickets drop by 80%.
+
+## Arquitectura
+
+ResetController → TokenService → Mailer
+
+## Reglas arquitectónicas
+
+> [!IMPORTANT]
+> Reglas que toda implementación de este módulo debe seguir (patrones, capas, nombres, dependencias prohibidas).
+
+- Never log tokens
+
+## Modelo de datos
+
+> [!NOTE]
+> Por definir.
+
+## Interfaces / API
+
+POST /password-reset
+
+POST /password-reset/confirm
+
+## Manejo de errores
+
+> [!NOTE]
+> Por definir.
+
+## Estrategia de pruebas
+
+- Cada criterio de aceptación (AC-1, AC-2) está cubierto por al menos una prueba automatizada.
+",
+  "requirements": "# Password reset — Requisitos
+
+## Visión general
+
+**Problema**
+
+Users who forget their password open support tickets and wait up to 2 days.
+
+**Objetivo y criterio de éxito**
+
+Users reset their password alone; reset tickets drop by 80%.
+
+## Alcance
+
+- Reset by e-mail link
+- Expiring tokens
+
+## Historias de usuario
+
+- **US-1** — **Como** registered user, **quiero** to reset my password by e-mail, **para** I regain access without support.
+- **US-2** — **Como** security officer, **quiero** tokens to be single use, **para** leaked links are useless.
+
+## Criterios de aceptación
+
+- **AC-1** (US-1) CUANDO the user requests a reset ENTONCES el sistema DEBE send a link valid for 30 minutes.
+- **AC-2** (US-2) SI a token was already used ENTONCES el sistema DEBE reject it with an error message.
+
+## Requisitos no funcionales
+
+- **Rendimiento:** E-mail sent in under 5 s
+- **Seguridad:** Tokens hashed at rest
+- **Accesibilidad:** Por definir.
+
+## Fuera de alcance
+
+- SMS reset
+",
+  "tasks": "# Password reset — Tareas
+
+## Phase 1 — Backend
+
+- [ ] Token service
+
+## Fase 2
+
+- [ ] Tests for AC-1 and AC-2
+",
+}
+`;
+
+exports[`buildGuidedSpec > generates the three files from a complete draft (pt-BR) 1`] = `
+{
+  "design": "# Password reset — Design Técnico
+
+## Contexto
+
+Users reset their password alone; reset tickets drop by 80%.
+
+## Arquitetura
+
+ResetController → TokenService → Mailer
+
+## Regras arquiteturais
+
+> [!IMPORTANT]
+> Regras que toda implementação deste módulo deve seguir (padrões, camadas, nomenclatura, dependências proibidas).
+
+- Never log tokens
+
+## Modelo de dados
+
+> [!NOTE]
+> A definir.
+
+## Interfaces / API
+
+POST /password-reset
+
+POST /password-reset/confirm
+
+## Tratamento de erros
+
+> [!NOTE]
+> A definir.
+
+## Estratégia de testes
+
+- Cada critério de aceite (AC-1, AC-2) é coberto por pelo menos um teste automatizado.
+",
+  "requirements": "# Password reset — Requisitos
+
+## Visão geral
+
+**Problema**
+
+Users who forget their password open support tickets and wait up to 2 days.
+
+**Objetivo e critério de sucesso**
+
+Users reset their password alone; reset tickets drop by 80%.
+
+## Escopo
+
+- Reset by e-mail link
+- Expiring tokens
+
+## Histórias de usuário
+
+- **US-1** — **Como** registered user, **quero** to reset my password by e-mail, **para que** I regain access without support.
+- **US-2** — **Como** security officer, **quero** tokens to be single use, **para que** leaked links are useless.
+
+## Critérios de aceite
+
+- **AC-1** (US-1) QUANDO the user requests a reset ENTÃO o sistema DEVE send a link valid for 30 minutes.
+- **AC-2** (US-2) SE a token was already used ENTÃO o sistema DEVE reject it with an error message.
+
+## Requisitos não funcionais
+
+- **Desempenho:** E-mail sent in under 5 s
+- **Segurança:** Tokens hashed at rest
+- **Acessibilidade:** A definir.
+
+## Fora do escopo
+
+- SMS reset
+",
+  "tasks": "# Password reset — Tarefas
+
+## Phase 1 — Backend
+
+- [ ] Token service
+
+## Fase 2
+
+- [ ] Tests for AC-1 and AC-2
+",
+}
+`;

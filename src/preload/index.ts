@@ -32,7 +32,14 @@ const api = {
     read: (...args: IpcArgs<'spec:read'>) => invoke('spec:read', ...args),
     write: (input: IpcArgs<'spec:write'>[0]) => invoke('spec:write', input),
     setStatus: (...args: IpcArgs<'spec:setStatus'>) => invoke('spec:setStatus', ...args),
-    create: (input: IpcArgs<'spec:create'>[0]) => invoke('spec:create', input)
+    create: (input: IpcArgs<'spec:create'>[0]) => invoke('spec:create', input),
+    createGuided: (input: IpcArgs<'spec:createGuided'>[0]) => invoke('spec:createGuided', input)
+  },
+  drafts: {
+    list: () => invoke('drafts:list'),
+    get: (id: string) => invoke('drafts:get', id),
+    save: (input: IpcArgs<'drafts:save'>[0]) => invoke('drafts:save', input),
+    remove: (id: string) => invoke('drafts:delete', id)
   },
   templates: {
     list: (...args: IpcArgs<'templates:list'>) => invoke('templates:list', ...args),
