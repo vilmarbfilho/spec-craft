@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { FolderOpenIcon, FolderPlusIcon, Loader2Icon, PlusIcon, ScrollTextIcon, WifiOffIcon, XIcon } from 'lucide-react'
+import { BookMarkedIcon, FolderOpenIcon, FolderPlusIcon, Loader2Icon, PlusIcon, ScrollTextIcon, WifiOffIcon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { baseName } from '@/lib/utils'
 import { useAppStore } from '@/store/app-store'
@@ -17,7 +17,7 @@ export function WelcomeScreen() {
   const { t } = useTranslation()
   const settings = useAppStore((s) => s.settings)
   const loading = useAppStore((s) => s.projectLoading)
-  const { openProject, removeRecent } = useAppStore.getState()
+  const { openProject, removeRecent, setView } = useAppStore.getState()
   const recents = settings?.recentProjects ?? []
 
   return (
@@ -33,6 +33,9 @@ export function WelcomeScreen() {
         <Button size="lg" onClick={() => void openProject()} disabled={loading}>
           {loading ? <Loader2Icon className="animate-spin" /> : <FolderOpenIcon />}
           {t('welcome.openFolder')}
+        </Button>
+        <Button variant="ghost" size="sm" className="-mt-3" onClick={() => setView('library')}>
+          <BookMarkedIcon /> {t('welcome.library')}
         </Button>
 
         <div className="w-full text-left">

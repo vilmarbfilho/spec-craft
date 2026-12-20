@@ -3,6 +3,8 @@ import { Loader2Icon } from 'lucide-react'
 import { ExportPromptDialog } from '@/components/ExportPromptDialog'
 import { NoSelection, SpecsMissing, WelcomeScreen } from '@/components/EmptyStates'
 import { NewSpecWizard } from '@/components/NewSpecWizard'
+import { PromptEditorDialog } from '@/components/PromptEditorDialog'
+import { PromptLibrary } from '@/components/PromptLibrary'
 import { SettingsDialog } from '@/components/SettingsDialog'
 import { Sidebar } from '@/components/Sidebar'
 import { TemplatesDialog } from '@/components/TemplatesDialog'
@@ -17,6 +19,7 @@ export default function App() {
   const project = useAppStore((s) => s.project)
   const spec = useSelectedSpec()
   const language = useAppStore((s) => s.language)
+  const view = useAppStore((s) => s.view)
 
   useThemeSync()
   useFsSync()
@@ -38,7 +41,8 @@ export default function App() {
   }
 
   let main: React.ReactNode
-  if (!project) main = <WelcomeScreen />
+  if (view === 'library') main = <PromptLibrary />
+  else if (!project) main = <WelcomeScreen />
   else if (!project.specsExists) main = <SpecsMissing />
   else if (!spec) main = <NoSelection />
   else main = <Workspace />
@@ -51,6 +55,7 @@ export default function App() {
       <ExportPromptDialog />
       <SettingsDialog />
       <TemplatesDialog />
+      <PromptEditorDialog />
       <Toaster />
     </div>
   )

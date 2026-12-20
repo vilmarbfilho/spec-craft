@@ -2,6 +2,10 @@ import type {
   AppInfo,
   CreateSpecInput,
   Language,
+  PromptEntry,
+  PromptInput,
+  PromptListResult,
+  PromptLocation,
   ProjectState,
   Settings,
   SpecFile,
@@ -9,6 +13,7 @@ import type {
   SpecStatus,
   SpecSummary,
   TemplateInfo,
+  UpdatePromptInput,
   WriteResult,
   WriteSpecFileInput
 } from './types'
@@ -36,6 +41,14 @@ export interface IpcContract {
   'templates:eject': [[builtinId: string, name: string, language: Language], void]
   'templates:delete': [[templateId: string], void]
   'clipboard:write': [[text: string], void]
+  'prompts:location': [[], PromptLocation]
+  'prompts:pickDir': [[], string | null]
+  'prompts:list': [[], PromptListResult]
+  'prompts:get': [[id: string], PromptEntry]
+  'prompts:create': [[input: PromptInput], PromptEntry]
+  'prompts:update': [[input: UpdatePromptInput], PromptEntry]
+  'prompts:delete': [[id: string], void]
+  'prompts:reveal': [[], void]
 }
 
 export type IpcChannel = keyof IpcContract

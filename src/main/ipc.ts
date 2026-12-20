@@ -3,6 +3,7 @@ import type { IpcArgs, IpcChannel, IpcReturn } from '@shared/ipc'
 import { FS_EVENT_CHANNEL } from '@shared/ipc'
 import type { FsEvent, IpcResult } from '@shared/types'
 import { toErrorShape } from './errors'
+import { PromptLibraryService } from './prompt-library-service'
 import { settingsStore } from './settings-store'
 import { SpecService } from './spec-service'
 import { SpecsWatcher } from './watcher'
@@ -26,6 +27,10 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
   const service = new SpecService()
   const emit = (event: FsEvent): void => getWindow()?.webContents.send(FS_EVENT_CHANNEL, event)
   const watcher = new SpecsWatcher(service, emit)
+  const prompts = new PromptLibraryService(() => ({
+    settings: settingsStore.get().promptLibrary,
+    projectRoot: service.projectRoot
+  }))
 
   app.on('before-quit', () => void watcher.stop())
 
@@ -43,12 +48,14 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
   })
   handle('recents:remove', (path) => settingsStore.removeRecent(path))
 
-  handle('project:pick', async () => {
+  const pickDirectory = async (): Promise<string | null> => {
     const win = getWindow()
     const options = { properties: ['openDirectory', 'createDirectory'] } as Electron.OpenDialogOptions
     const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
     return result.canceled || result.filePaths.length === 0 ? null : result.filePaths[0]
-  })
+  }
+
+  handle('project:pick', pickDirectory)
   handle('project:open', async (path) => {
     const state = await service.open(path)
     settingsStore.addRecent(state.root)
@@ -78,4 +85,16 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
   handle('templates:delete', (id) => service.deleteLocalTemplate(id))
 
   handle('clipboard:write', (text) => clipboard.writeText(String(text)))
+
+  handle('prompts:location', () => prompts.location())
+  handle('prompts:pickDir', pickDirectory)
+  handle('prompts:list', () => prompts.list())
+  handle('prompts:get', (id) => prompts.get(id))
+  handle('prompts:create', (input) => prompts.create(input))
+  handle('prompts:update', (input) => prompts.update(input))
+  handle('prompts:delete', (id) => prompts.delete(id))
+  handle('prompts:reveal', async () => {
+    const error = await shell.openPath(await prompts.revealPath())
+    if (error) throw new Error(error)
+  })
 }

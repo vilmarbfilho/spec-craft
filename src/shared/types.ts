@@ -18,6 +18,8 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 export const SPECS_DIR = 'specs'
 /** Name of the project-local templates folder inside `specs/`. */
 export const TEMPLATES_DIR = '.templates'
+/** Name of the project-local prompt library folder inside `specs/`. */
+export const PROMPTS_DIR = '.prompts'
 
 export interface SpecFrontmatter {
   module: string
@@ -106,6 +108,68 @@ export interface Settings {
   theme: ThemePreference
   recentProjects: string[]
   lastProject: string | null
+  promptLibrary: PromptLibrarySettings
+}
+
+// ------------------------------------------------------------ prompt library
+
+/** Where the prompt library lives: inside `<project>/specs/.prompts` or a user-chosen folder. */
+export type PromptLocationMode = 'specs' | 'custom'
+
+export interface PromptLibrarySettings {
+  location: PromptLocationMode
+  /** Absolute path used when `location` is `custom` (global, valid for every project). */
+  customDir: string | null
+}
+
+export interface PromptEntry {
+  /** Random hex id, also the file name (`<id>.md`). */
+  id: string
+  title: string
+  body: string
+  tags: string[]
+  description?: string
+  createdAt: string
+  updatedAt: string
+  /** Modification time used for optimistic concurrency control. */
+  mtimeMs: number
+}
+
+export interface PromptInput {
+  title: string
+  body: string
+  tags: string[]
+  description?: string
+}
+
+export interface UpdatePromptInput extends PromptInput {
+  id: string
+  /** mtime observed when the prompt was last read. */
+  expectedMtimeMs: number
+  /** Overwrite even if the file changed on disk since it was read. */
+  force?: boolean
+}
+
+export type PromptLocationStatus =
+  | 'ok'
+  | 'NO_PROJECT'
+  | 'SPECS_MISSING'
+  | 'NO_CUSTOM_DIR'
+  | 'PROMPT_DIR_MISSING'
+  | 'PROMPT_DIR_UNWRITABLE'
+
+export interface PromptLocation {
+  mode: PromptLocationMode
+  /** Resolved folder, or null when it cannot be determined (no project / no custom dir). */
+  dir: string | null
+  status: PromptLocationStatus
+}
+
+export interface PromptListResult {
+  location: PromptLocation
+  prompts: PromptEntry[]
+  /** Number of `.md` files that could not be read as prompts (ignored, never deleted). */
+  skipped: number
 }
 
 export interface AppInfo {
@@ -129,6 +193,9 @@ export type AppErrorCode =
   | 'CONFLICT'
   | 'INVALID_TEMPLATE'
   | 'INVALID_PATH'
+  | 'INVALID_PROMPT'
+  | 'PROMPT_DIR_MISSING'
+  | 'PROMPT_DIR_UNWRITABLE'
   | 'IO'
 
 export interface AppErrorShape {

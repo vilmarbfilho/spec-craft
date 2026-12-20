@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Settings } from '@shared/types'
 import { SUPPORTED_LANGUAGES } from '@shared/types'
+import { DEFAULT_PROMPT_LIBRARY, sanitizePromptLibrarySettings } from '@shared/prompt-library'
 import { atomicWrite } from './fs-utils'
 
 const MAX_RECENTS = 10
@@ -11,7 +12,8 @@ const DEFAULTS: Settings = {
   language: 'system',
   theme: 'system',
   recentProjects: [],
-  lastProject: null
+  lastProject: null,
+  promptLibrary: { ...DEFAULT_PROMPT_LIBRARY }
 }
 
 /**
@@ -71,7 +73,8 @@ function sanitize(s: Settings): Settings {
     recentProjects: Array.isArray(s.recentProjects)
       ? s.recentProjects.filter((p): p is string => typeof p === 'string').slice(0, MAX_RECENTS)
       : [],
-    lastProject: typeof s.lastProject === 'string' ? s.lastProject : null
+    lastProject: typeof s.lastProject === 'string' ? s.lastProject : null,
+    promptLibrary: sanitizePromptLibrarySettings(s.promptLibrary)
   }
 }
 

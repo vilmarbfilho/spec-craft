@@ -3,6 +3,10 @@ import type {
   AppInfo,
   Language,
   ProjectState,
+  PromptEntry,
+  PromptInput,
+  PromptLocation,
+  UpdatePromptInput,
   Settings,
   SpecFileKind,
   SpecSummary
@@ -18,6 +22,10 @@ export interface Toast {
 
 type DialogName = 'wizard' | 'export' | 'settings' | 'templates'
 
+export type MainView = 'specs' | 'library'
+export type PromptsStatus = 'idle' | 'loading' | 'ready' | 'error'
+export type PromptEditorState = { mode: 'create' } | { mode: 'edit'; prompt: PromptEntry } | null
+
 interface AppState {
   ready: boolean
   appInfo: AppInfo | null
@@ -32,6 +40,15 @@ interface AppState {
   dialog: DialogName | null
   toasts: Toast[]
 
+  view: MainView
+  prompts: PromptEntry[]
+  promptsStatus: PromptsStatus
+  promptsError: string | null
+  promptLocation: PromptLocation | null
+  promptsSkipped: number
+  selectedPromptId: string | null
+  promptEditor: PromptEditorState
+
   init: () => Promise<void>
   openProject: (path?: string) => Promise<void>
   closeProject: () => Promise<void>
@@ -45,7 +62,23 @@ interface AppState {
   toast: (message: string, variant?: Toast['variant']) => void
   dismissToast: (id: number) => void
   selectedSpec: () => SpecSummary | null
+
+  setView: (view: MainView) => void
+  loadPrompts: (opts?: { silent?: boolean }) => Promise<void>
+  selectPrompt: (id: string | null) => void
+  setPromptEditor: (state: PromptEditorState) => void
+  /** Throws on failure so the editor can show validation/conflict errors. */
+  createPrompt: (input: PromptInput) => Promise<PromptEntry>
+  updatePrompt: (input: UpdatePromptInput) => Promise<PromptEntry>
+  deletePrompt: (id: string) => Promise<void>
+  duplicatePrompt: (prompt: PromptEntry) => Promise<void>
+  copyPrompt: (prompt: PromptEntry) => Promise<void>
 }
+
+let promptsRequest = 0
+
+const sortPrompts = (list: PromptEntry[]): PromptEntry[] =>
+  [...list].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.title.localeCompare(b.title))
 
 let toastSeq = 0
 
@@ -61,6 +94,15 @@ export const useAppStore = create<AppState>((set, get) => ({
   removedSlug: null,
   dialog: null,
   toasts: [],
+
+  view: 'specs',
+  prompts: [],
+  promptsStatus: 'idle',
+  promptsError: null,
+  promptLocation: null,
+  promptsSkipped: 0,
+  selectedPromptId: null,
+  promptEditor: null,
 
   init: async () => {
     const [appInfo, settings] = await Promise.all([api.app.info(), api.settings.get()])
@@ -117,7 +159,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  select: (slug) => set({ selectedSlug: slug, removedSlug: null }),
+  select: (slug) => set({ selectedSlug: slug, removedSlug: null, view: 'specs' }),
   setTab: (tab) => set({ activeTab: tab }),
   setDialog: (dialog) => set({ dialog }),
 
@@ -143,6 +185,82 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedSpec: () => {
     const { project, selectedSlug } = get()
     return project?.specs.find((s) => s.slug === selectedSlug) ?? null
+  },
+
+  // --------------------------------------------------------- prompt library
+
+  setView: (view) => set({ view }),
+
+  loadPrompts: async ({ silent = false } = {}) => {
+    const request = ++promptsRequest
+    if (!silent) set({ promptsStatus: 'loading', promptsError: null })
+    try {
+      const { location, prompts, skipped } = await api.prompts.list()
+      // Ignore responses that were superseded (project or settings changed meanwhile).
+      if (request !== promptsRequest) return
+      const { selectedPromptId } = get()
+      set({
+        promptLocation: location,
+        prompts,
+        promptsSkipped: skipped,
+        promptsStatus: 'ready',
+        promptsError: null,
+        selectedPromptId: prompts.some((p) => p.id === selectedPromptId) ? selectedPromptId : (prompts[0]?.id ?? null)
+      })
+    } catch (err) {
+      if (request !== promptsRequest) return
+      set({ promptsStatus: 'error', promptsError: describeError(err) })
+    }
+  },
+
+  selectPrompt: (id) => set({ selectedPromptId: id }),
+  setPromptEditor: (promptEditor) => set({ promptEditor }),
+
+  createPrompt: async (input) => {
+    const prompt = await api.prompts.create(input)
+    set((s) => ({ prompts: sortPrompts([prompt, ...s.prompts]), selectedPromptId: prompt.id }))
+    return prompt
+  },
+
+  updatePrompt: async (input) => {
+    const prompt = await api.prompts.update(input)
+    set((s) => ({ prompts: sortPrompts(s.prompts.map((p) => (p.id === prompt.id ? prompt : p))) }))
+    return prompt
+  },
+
+  deletePrompt: async (id) => {
+    try {
+      await api.prompts.remove(id)
+      set((s) => {
+        const index = s.prompts.findIndex((p) => p.id === id)
+        const prompts = s.prompts.filter((p) => p.id !== id)
+        const next = prompts[Math.min(index, prompts.length - 1)]?.id ?? null
+        return { prompts, selectedPromptId: s.selectedPromptId === id ? next : s.selectedPromptId }
+      })
+      get().toast(i18n.t('library.deleted'), 'success')
+    } catch (err) {
+      get().toast(describeError(err), 'error')
+      void get().loadPrompts({ silent: true })
+    }
+  },
+
+  duplicatePrompt: async (prompt) => {
+    try {
+      const title = i18n.t('library.duplicateTitle', { title: prompt.title }).slice(0, 200)
+      await get().createPrompt({ title, body: prompt.body, tags: prompt.tags, description: prompt.description })
+      get().toast(i18n.t('library.duplicated'), 'success')
+    } catch (err) {
+      get().toast(describeError(err), 'error')
+    }
+  },
+
+  copyPrompt: async (prompt) => {
+    try {
+      await api.clipboard.write(prompt.body)
+      get().toast(i18n.t('library.copied'), 'success')
+    } catch (err) {
+      get().toast(describeError(err), 'error')
+    }
   }
 }))
 
