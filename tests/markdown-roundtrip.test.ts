@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { createExtensions, normalizeMarkdown } from '../src/renderer/src/components/editor/extensions'
+import { buildGuidedSpec } from '../src/shared/guided-spec'
+import { fullDraft, minimalDraft } from './fixtures/guided-drafts'
 
 function roundTrip(md: string): string {
   const editor = new Editor({ extensions: createExtensions(''), content: md })
@@ -42,5 +44,13 @@ describe('markdown round-trip', () => {
     expect(out).not.toMatch(/[ \t]$/m)
     expect(out).toContain('<role>')
     expect(roundTrip(out)).toBe(out)
+  })
+})
+
+describe('guided spec round-trip', () => {
+  it.each(['requirements', 'design', 'tasks'] as const)('keeps generated %s.md intact through the editor', (kind) => {
+    const md = buildGuidedSpec(minimalDraft({ ...fullDraft(), problem: '# not a heading\n---\nSteps:\n- one\n- two', components: 'A → B\n1. first\n2. second' }), 'pt-BR')[kind]
+    const out = roundTrip(md)
+    expect(out.trim()).toBe(md.trim())
   })
 })

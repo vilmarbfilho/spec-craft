@@ -1,13 +1,16 @@
 import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { composeDocument, nowIso, parseFrontmatter, splitFrontmatter } from '@shared/frontmatter'
+import { buildGuidedSpec, parseGuidedDraft, validateGuidedDraft } from '@shared/guided-spec'
 import { validateSlug } from '@shared/slug'
-import { computeProgress } from '@shared/tasks'
+import { computeProgress, parseTasks } from '@shared/tasks'
 import {
   SPEC_FILE_KINDS,
   SPEC_STATUSES,
   SPECS_DIR,
+  SUPPORTED_LANGUAGES,
   TEMPLATES_DIR,
+  type CreateGuidedSpecInput,
   type CreateSpecInput,
   type Language,
   type ProjectState,
@@ -199,9 +202,7 @@ export class SpecService {
   }
 
   async createSpec(input: CreateSpecInput): Promise<SpecSummary> {
-    const specsDir = this.requireSpecsDir()
-    if (!(await isDirectory(specsDir))) throw new AppError('SPECS_MISSING', 'specs/ folder does not exist')
-
+    const specsDir = await this.requireExistingSpecsDir()
     const title = input.title.trim()
     const existing = (await readdir(specsDir, { withFileTypes: true })).map((e) => e.name)
     const slugError = validateSlug(input.slug, existing)
@@ -209,34 +210,80 @@ export class SpecService {
     if (slugError) throw new AppError('INVALID_SLUG', `Invalid module name (${slugError})`)
     if (!title) throw new AppError('IO', 'Title is required')
 
-    const bodies = await this.loadTemplateBodies(input.templateId, input.language)
-    const dir = safeJoin(specsDir, input.slug)
-    const now = nowIso()
+    const templates = await this.loadTemplateBodies(input.templateId, input.language)
     const vars = {
       module: input.slug,
       title,
-      date: now.slice(0, 10),
+      date: nowIso().slice(0, 10),
       requirements: input.requirements.map((r) => r.trim()).filter(Boolean)
     }
+    const files = Object.fromEntries(
+      SPEC_FILE_KINDS.map((k) => [k, { yaml: templates[k].yaml, body: renderTemplate(templates[k].body, vars) }])
+    ) as Record<SpecFileKind, { yaml: string | null; body: string }>
+    return this.writeModule(input.slug, title, files)
+  }
+
+  /**
+   * Creates a module from the answers of the guided wizard. The draft is
+   * re-validated here (never trust the renderer) and the bodies are built
+   * deterministically by `buildGuidedSpec`; templates are not involved.
+   */
+  async createGuidedSpec(input: CreateGuidedSpecInput): Promise<SpecSummary> {
+    const parsed = parseGuidedDraft(input?.draft)
+    if (!parsed.ok) throw new AppError('INVALID_DRAFT', parsed.error)
+    const draft = parsed.draft
+    const language = (SUPPORTED_LANGUAGES as readonly string[]).includes(input.language) ? input.language : 'en'
+
+    const specsDir = await this.requireExistingSpecsDir()
+    const existing = (await readdir(specsDir, { withFileTypes: true })).map((e) => e.name)
+    const issues = validateGuidedDraft(draft, existing)
+    const slugIssue = issues.find((i) => i.code === 'slugInvalid')
+    if (slugIssue?.slugError === 'exists') throw new AppError('MODULE_EXISTS', `Module already exists: ${draft.slug}`)
+    if (slugIssue) throw new AppError('INVALID_SLUG', `Invalid module name (${slugIssue.slugError})`)
+    if (issues.length > 0) {
+      throw new AppError('INVALID_DRAFT', [...new Set(issues.map((i) => `${i.step}:${i.code}`))].join(', '))
+    }
+
+    const bodies = buildGuidedSpec(draft, language)
+    if (parseTasks(bodies.tasks).length === 0) throw new AppError('INVALID_DRAFT', 'tasks:taskRequired')
+    const files = Object.fromEntries(
+      SPEC_FILE_KINDS.map((k) => [k, { yaml: null, body: bodies[k] }])
+    ) as Record<SpecFileKind, { yaml: string | null; body: string }>
+    return this.writeModule(draft.slug, draft.title.trim().replace(/\s+/g, ' '), files)
+  }
+
+  /** Creates `specs/<slug>/` atomically (folder must not exist); removes it again if any write fails. */
+  private async writeModule(
+    slug: string,
+    title: string,
+    files: Record<SpecFileKind, { yaml: string | null; body: string }>
+  ): Promise<SpecSummary> {
+    const dir = safeJoin(this.requireSpecsDir(), slug)
     const meta: SpecFrontmatter = {
-      module: input.slug,
+      module: slug,
       title,
       status: 'draft',
       version: DEFAULT_VERSION,
-      updated_at: now
+      updated_at: nowIso()
     }
-
-    await mkdir(dir, { recursive: false })
+    try {
+      await mkdir(dir, { recursive: false })
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'EEXIST') {
+        throw new AppError('MODULE_EXISTS', `Module already exists: ${slug}`)
+      }
+      throw err
+    }
     try {
       for (const kind of SPEC_FILE_KINDS) {
-        const { yaml, body } = bodies[kind]
-        await this.write(join(dir, `${kind}.md`), composeDocument(yaml, meta, renderTemplate(body, vars)))
+        const { yaml, body } = files[kind]
+        await this.write(join(dir, `${kind}.md`), composeDocument(yaml, meta, body))
       }
     } catch (err) {
       await rm(dir, { recursive: true, force: true }).catch(() => undefined)
       throw err
     }
-    const summary = await this.summarize(input.slug)
+    const summary = await this.summarize(slug)
     if (!summary) throw new AppError('IO', 'Failed to create module')
     return summary
   }
@@ -367,6 +414,12 @@ export class SpecService {
 
   private requireSpecsDir(): string {
     return join(this.requireRoot(), SPECS_DIR)
+  }
+
+  private async requireExistingSpecsDir(): Promise<string> {
+    const specsDir = this.requireSpecsDir()
+    if (!(await isDirectory(specsDir))) throw new AppError('SPECS_MISSING', 'specs/ folder does not exist')
+    return specsDir
   }
 
   private templatesDir(): string | null {

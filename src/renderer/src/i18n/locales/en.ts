@@ -105,6 +105,181 @@ const en = {
     creating: 'Creating…',
     created: 'Spec "{{title}}" created',
     pathPreview: 'Will create {{path}}',
+    modeQuick: 'Quick',
+    modeGuided: 'Guided (assisted SDD)',
+    guided: {
+      title: 'New spec — guided',
+      description: 'One question at a time. The spec is written only from your answers — nothing is made up.',
+      stepOf: 'Step {{current}} of {{total}}',
+      why: 'Why does this matter?',
+      example: 'Example',
+      optionalStep: 'Optional step',
+      start: {
+        heading: 'Spec-Driven Development, step by step',
+        intro: 'You will describe the problem, the scope, user stories, testable acceptance criteria, the architecture and the tasks. At the end you review the three files before they are created.',
+        points: [
+          'Required answers block the next step; everything else is a suggestion.',
+          'Hints point out vague wording and suggest how to make it measurable.',
+          'Your answers are saved as a draft in specs/.drafts/ while you type.'
+        ],
+        begin: 'Start a new spec',
+        drafts: 'Continue a draft',
+        untitled: 'Untitled draft',
+        draftMeta: 'Step {{step}} of {{total}} · {{date}}',
+        resume: 'Continue',
+        discard: 'Discard',
+        discarded: 'Draft discarded',
+        skipped: '{{count}} draft file(s) could not be read and were ignored (not deleted).',
+        loadError: 'Could not open the draft: {{message}}'
+      },
+      steps: {
+        identity: {
+          title: 'Name',
+          question: 'What is this module called?',
+          why: 'The name becomes the folder specs/<module>/ and the reference that you, your team and every AI agent will use to talk about this piece of work.',
+          example: 'Password reset'
+        },
+        problem: {
+          title: 'Problem & goal',
+          question: 'What pain exists today? How will we know it is solved?',
+          why: 'A spec starts from the problem, not from the solution. An agent that only sees a solution implements it literally; one that understands the problem and the success criterion can make the right trade-offs.',
+          example: 'Problem: users who forget their password open a support ticket and wait up to 2 days. Goal: users reset it on their own and reset tickets drop by 80% within 3 months.'
+        },
+        scope: {
+          title: 'Scope',
+          question: 'What is in — and what is explicitly out?',
+          why: 'Writing down what is out of scope prevents scope creep: nobody (human or agent) "helpfully" builds what was not asked for.',
+          example: 'In: reset by e-mail link. Out: reset by SMS.'
+        },
+        stories: {
+          title: 'User stories',
+          question: 'Who needs what, and why?',
+          why: 'The "so that" part captures the intent. When a detail is unclear later, the intent is what lets you — or an agent — decide correctly.',
+          example: 'As a registered user, I want to reset my password by e-mail, so that I regain access without contacting support.'
+        },
+        criteria: {
+          title: 'Acceptance criteria',
+          question: 'How will we check that each story is done?',
+          why: 'WHEN/IF … THEN … SHALL turns a wish into a statement you can test. Each criterion becomes an automated test — and a task.',
+          example: 'WHEN the user requests a reset THEN the system SHALL send a link valid for 30 minutes.'
+        },
+        nonFunctional: {
+          title: 'Quality attributes',
+          question: 'Are there performance, security or accessibility constraints?',
+          why: 'These constraints do not show up in the stories, yet they shape the architecture. Use numbers whenever you can.',
+          example: 'Performance: e-mail sent in under 5 s at p95.'
+        },
+        architecture: {
+          title: 'Architecture & contracts',
+          question: 'Which components, interfaces and rules must the implementation follow?',
+          why: 'design.md comes before the code: agreeing on boundaries and contracts first avoids rework and keeps the agent inside your architecture.',
+          example: 'Rule: controllers never access the database directly.'
+        },
+        tasks: {
+          title: 'Tasks',
+          question: 'In which steps will it be built?',
+          why: 'Small, ordered tasks let you hand an agent exactly one unit of work and check it off. Every acceptance criterion deserves a test task.',
+          example: 'Implement US-1 · Test AC-1'
+        },
+        review: {
+          title: 'Review',
+          question: 'Does this spec say what you mean?',
+          why: 'Reviewing a spec takes minutes; reviewing code built on a misunderstanding takes hours.',
+          example: ''
+        }
+      },
+      fields: {
+        problem: 'Problem',
+        problemPlaceholder: 'Who is affected, what happens today and what it costs',
+        goal: 'Goal and success criterion',
+        goalPlaceholder: 'What changes, and how it will be measured',
+        scopeIn: 'In scope',
+        scopeOut: 'Out of scope',
+        scopeInPlaceholder: 'e.g. Reset by e-mail link',
+        scopeOutPlaceholder: 'e.g. Reset by SMS',
+        addItem: 'Add item',
+        removeItem: 'Remove item',
+        story: 'Story {{n}}',
+        role: 'As a',
+        rolePlaceholder: 'registered user',
+        want: 'I want',
+        wantPlaceholder: 'to reset my password by e-mail',
+        benefit: 'so that',
+        benefitPlaceholder: 'I regain access without support',
+        addStory: 'Add story',
+        removeStory: 'Remove story',
+        when: 'WHEN',
+        if: 'IF',
+        conditionPlaceholder: 'event or precondition',
+        then: 'THEN the system SHALL',
+        behaviorPlaceholder: 'observable behavior',
+        addCriterion: 'Add criterion',
+        removeCriterion: 'Remove criterion',
+        noStories: 'Write at least one user story in the previous step first.',
+        performance: 'Performance',
+        performancePlaceholder: 'e.g. List loads in under 1 s with 10k items',
+        security: 'Security',
+        securityPlaceholder: 'e.g. Tokens are stored hashed',
+        accessibility: 'Accessibility',
+        accessibilityPlaceholder: 'e.g. Fully usable with keyboard only (WCAG 2.1 AA)',
+        components: 'Components and data flow',
+        componentsPlaceholder: 'e.g. ResetController → TokenService → Mailer',
+        interfaces: 'Interfaces / API',
+        interfacesPlaceholder: 'e.g. POST /password-reset { email }',
+        rules: 'Architectural rules',
+        rulesPlaceholder: 'e.g. Never log tokens',
+        phase: 'Phase title',
+        phasePlaceholder: 'Phase {{n}}',
+        addPhase: 'Add phase',
+        removePhase: 'Remove phase',
+        task: 'Task',
+        addTask: 'Add task',
+        removeTask: 'Remove task',
+        suggest: 'Suggest from stories and criteria',
+        suggestConfirm: 'Replace the current tasks with the suggestion?',
+        suggested: 'Suggested from your stories and criteria — edit freely.'
+      },
+      hints: {
+        tooShort: 'Quite short — a little more context helps the reader (at least {{min}} characters).',
+        vague: '"{{term}}" is vague.',
+        speed: 'Say how fast, e.g. "in under 2 s".',
+        ease: 'Make it checkable, e.g. "in at most 3 clicks".',
+        improve: 'From what to what? e.g. "from 5 to 2 steps".',
+        quality: 'Describe the condition that makes it true, ideally with a number.',
+        open: 'List every item: an agent cannot guess what "{{term}}" hides.'
+      },
+      issues: {
+        titleRequired: 'The title is required.',
+        problemRequired: 'Describe the problem.',
+        goalRequired: 'Describe the goal and how success is measured.',
+        scopeInRequired: 'List at least one item in scope.',
+        storyRequired: 'Write at least one user story.',
+        storyIncomplete: 'Story {{n}}: fill in "as a", "I want" and "so that".',
+        criterionRequired: 'Story {{n}} needs at least one acceptance criterion.',
+        criterionIncomplete: 'Story {{n}}, criterion {{m}}: fill in the condition and the behavior.',
+        taskRequired: 'Add at least one task.'
+      },
+      nav: {
+        back: 'Back',
+        next: 'Next',
+        skip: 'Skip',
+        generate: 'Create spec',
+        generating: 'Creating…',
+        editStep: 'Edit'
+      },
+      save: {
+        saving: 'Saving draft…',
+        saved: 'Draft saved',
+        error: 'Draft not saved: {{message}}',
+        conflict: 'This draft was changed outside SpecCraft.',
+        keepMine: 'Keep my version',
+        loadDisk: 'Load the version on disk'
+      },
+      review: {
+        intro: 'Nothing was added beyond your answers. Sections you skipped are marked "To be defined" so the gap stays visible.',
+        files: 'Files to be created'
+      }
+    },
     errors: {
       required: 'Module name is required.',
       tooShort: 'Use at least 2 characters.',
@@ -279,6 +454,7 @@ const en = {
     CONFLICT: 'The file changed on disk.',
     INVALID_TEMPLATE: 'Invalid template.',
     INVALID_PATH: 'Invalid path.',
+    INVALID_DRAFT: 'Invalid or unreadable draft.',
     IO: 'Disk operation failed: {{message}}',
     openProject: 'Could not open the project: {{message}}'
   }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2Icon, PlusIcon, XIcon } from 'lucide-react'
+import { Loader2Icon, PlusIcon, SparklesIcon, XIcon, ZapIcon } from 'lucide-react'
 import { slugify, validateSlug } from '@shared/slug'
 import type { TemplateInfo } from '@shared/types'
 import { Button } from '@/components/ui/button'
@@ -16,16 +16,65 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { GuidedSpecWizard } from '@/components/GuidedSpecWizard'
 import { api, describeError, parseAppError } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/app-store'
+
+type WizardMode = 'quick' | 'guided'
 
 export function NewSpecWizard() {
   const open = useAppStore((s) => s.dialog === 'wizard')
   const setDialog = useAppStore((s) => s.setDialog)
+  // Guided is the default for projects that have no spec yet (new to SDD).
+  const hasSpecs = useAppStore((s) => (s.project?.specs.length ?? 0) > 0)
+  const [mode, setMode] = useState<WizardMode>('quick')
+
+  // Pick the default mode each time the dialog opens (it is opened through the store).
+  const [wasOpen, setWasOpen] = useState(false)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setMode(hasSpecs ? 'quick' : 'guided')
+  }
+
   return (
     <Dialog open={open} onOpenChange={(o) => setDialog(o ? 'wizard' : null)}>
-      <DialogContent className="sm:max-w-xl">{open && <WizardForm />}</DialogContent>
+      <DialogContent className={mode === 'guided' ? 'sm:max-w-3xl' : 'sm:max-w-xl'}>
+        {open && (
+          <div className="grid min-w-0 gap-4">
+            <ModeSwitch mode={mode} onChange={setMode} />
+            {mode === 'guided' ? <GuidedSpecWizard /> : <WizardForm />}
+          </div>
+        )}
+      </DialogContent>
     </Dialog>
+  )
+}
+
+function ModeSwitch({ mode, onChange }: { mode: WizardMode; onChange: (m: WizardMode) => void }) {
+  const { t } = useTranslation()
+  const options: { value: WizardMode; label: string; icon: React.ReactNode }[] = [
+    { value: 'guided', label: t('wizard.modeGuided'), icon: <SparklesIcon /> },
+    { value: 'quick', label: t('wizard.modeQuick'), icon: <ZapIcon /> }
+  ]
+  return (
+    <div role="radiogroup" className="inline-flex h-8 w-fit items-center rounded-lg bg-muted p-[3px] text-muted-foreground">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={mode === o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            'inline-flex h-full items-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-3.5',
+            mode === o.value && 'bg-background text-foreground shadow-sm dark:bg-input/40'
+          )}
+        >
+          {o.icon} {o.label}
+        </button>
+      ))}
+    </div>
   )
 }
 

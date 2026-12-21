@@ -1,12 +1,16 @@
 import type {
   AppInfo,
+  CreateGuidedSpecInput,
   CreateSpecInput,
+  DraftFile,
+  DraftListResult,
   Language,
   PromptEntry,
   PromptInput,
   PromptListResult,
   PromptLocation,
   ProjectState,
+  SaveDraftInput,
   Settings,
   SpecFile,
   SpecFileKind,
@@ -37,6 +41,11 @@ export interface IpcContract {
   'spec:write': [[input: WriteSpecFileInput], WriteResult]
   'spec:setStatus': [[slug: string, status: SpecStatus], void]
   'spec:create': [[input: CreateSpecInput], SpecSummary]
+  'spec:createGuided': [[input: CreateGuidedSpecInput], SpecSummary]
+  'drafts:list': [[], DraftListResult]
+  'drafts:get': [[id: string], DraftFile]
+  'drafts:save': [[input: SaveDraftInput], DraftFile]
+  'drafts:delete': [[id: string], void]
   'templates:list': [[language: Language], TemplateInfo[]]
   'templates:eject': [[builtinId: string, name: string, language: Language], void]
   'templates:delete': [[templateId: string], void]

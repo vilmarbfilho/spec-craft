@@ -107,6 +107,181 @@ const ptBR: Messages = {
     creating: 'Criando…',
     created: 'Spec "{{title}}" criada',
     pathPreview: 'Será criado {{path}}',
+    modeQuick: 'Rápido',
+    modeGuided: 'Guiado (SDD assistido)',
+    guided: {
+      title: 'Nova spec — guiada',
+      description: 'Uma pergunta por vez. A spec é escrita só a partir das suas respostas — nada é inventado.',
+      stepOf: 'Etapa {{current}} de {{total}}',
+      why: 'Por que isso importa?',
+      example: 'Exemplo',
+      optionalStep: 'Etapa opcional',
+      start: {
+        heading: 'Spec-Driven Development, passo a passo',
+        intro: 'Você vai descrever o problema, o escopo, as histórias de usuário, critérios de aceite testáveis, a arquitetura e as tarefas. No fim, revisa os três arquivos antes de criá-los.',
+        points: [
+          'Respostas obrigatórias bloqueiam o avanço; o resto é sugestão.',
+          'Dicas apontam termos vagos e sugerem como torná-los mensuráveis.',
+          'Suas respostas são salvas como rascunho em specs/.drafts/ enquanto você digita.'
+        ],
+        begin: 'Começar uma nova spec',
+        drafts: 'Continuar rascunho',
+        untitled: 'Rascunho sem título',
+        draftMeta: 'Etapa {{step}} de {{total}} · {{date}}',
+        resume: 'Continuar',
+        discard: 'Descartar',
+        discarded: 'Rascunho descartado',
+        skipped: '{{count}} arquivo(s) de rascunho não puderam ser lidos e foram ignorados (não apagados).',
+        loadError: 'Não foi possível abrir o rascunho: {{message}}'
+      },
+      steps: {
+        identity: {
+          title: 'Nome',
+          question: 'Como este módulo se chama?',
+          why: 'O nome vira a pasta specs/<módulo>/ e a referência que você, o time e todo agente de IA vão usar para falar deste trabalho.',
+          example: 'Redefinição de senha'
+        },
+        problem: {
+          title: 'Problema e objetivo',
+          question: 'Que dor existe hoje? Como saberemos que resolvemos?',
+          why: 'A spec começa pelo problema, não pela solução. Um agente que só vê a solução a implementa ao pé da letra; um que entende o problema e o critério de sucesso consegue fazer as escolhas certas.',
+          example: 'Problema: quem esquece a senha abre chamado no suporte e espera até 2 dias. Objetivo: o usuário redefine sozinho e os chamados de senha caem 80% em 3 meses.'
+        },
+        scope: {
+          title: 'Escopo',
+          question: 'O que está dentro — e o que fica explicitamente de fora?',
+          why: 'Registrar o que está fora do escopo evita o scope creep: ninguém (pessoa ou agente) constrói "por gentileza" o que não foi pedido.',
+          example: 'Dentro: redefinição por link no e-mail. Fora: redefinição por SMS.'
+        },
+        stories: {
+          title: 'Histórias de usuário',
+          question: 'Quem precisa de quê, e por quê?',
+          why: 'O "para que" registra a intenção. Quando um detalhe ficar ambíguo, é a intenção que permite a você — ou a um agente — decidir certo.',
+          example: 'Como usuário cadastrado, quero redefinir minha senha por e-mail, para que eu recupere o acesso sem falar com o suporte.'
+        },
+        criteria: {
+          title: 'Critérios de aceite',
+          question: 'Como vamos verificar que cada história está pronta?',
+          why: 'QUANDO/SE … ENTÃO … DEVE transforma um desejo em uma afirmação testável. Cada critério vira um teste automatizado — e uma tarefa.',
+          example: 'QUANDO o usuário pedir a redefinição ENTÃO o sistema DEVE enviar um link válido por 30 minutos.'
+        },
+        nonFunctional: {
+          title: 'Atributos de qualidade',
+          question: 'Há restrições de desempenho, segurança ou acessibilidade?',
+          why: 'Essas restrições não aparecem nas histórias, mas moldam a arquitetura. Use números sempre que puder.',
+          example: 'Desempenho: e-mail enviado em menos de 5 s no p95.'
+        },
+        architecture: {
+          title: 'Arquitetura e contratos',
+          question: 'Quais componentes, interfaces e regras a implementação deve seguir?',
+          why: 'O design.md vem antes do código: combinar fronteiras e contratos primeiro evita retrabalho e mantém o agente dentro da sua arquitetura.',
+          example: 'Regra: controllers nunca acessam o banco diretamente.'
+        },
+        tasks: {
+          title: 'Tarefas',
+          question: 'Em quais passos isso será construído?',
+          why: 'Tarefas pequenas e ordenadas permitem entregar a um agente exatamente uma unidade de trabalho e marcá-la como feita. Todo critério de aceite merece uma tarefa de teste.',
+          example: 'Implementar US-1 · Testar AC-1'
+        },
+        review: {
+          title: 'Revisão',
+          question: 'Esta spec diz o que você quer dizer?',
+          why: 'Revisar uma spec leva minutos; revisar código construído sobre um mal-entendido leva horas.',
+          example: ''
+        }
+      },
+      fields: {
+        problem: 'Problema',
+        problemPlaceholder: 'Quem é afetado, o que acontece hoje e quanto custa',
+        goal: 'Objetivo e critério de sucesso',
+        goalPlaceholder: 'O que muda, e como será medido',
+        scopeIn: 'Dentro do escopo',
+        scopeOut: 'Fora do escopo',
+        scopeInPlaceholder: 'ex.: Redefinição por link no e-mail',
+        scopeOutPlaceholder: 'ex.: Redefinição por SMS',
+        addItem: 'Adicionar item',
+        removeItem: 'Remover item',
+        story: 'História {{n}}',
+        role: 'Como',
+        rolePlaceholder: 'usuário cadastrado',
+        want: 'quero',
+        wantPlaceholder: 'redefinir minha senha por e-mail',
+        benefit: 'para que',
+        benefitPlaceholder: 'eu recupere o acesso sem o suporte',
+        addStory: 'Adicionar história',
+        removeStory: 'Remover história',
+        when: 'QUANDO',
+        if: 'SE',
+        conditionPlaceholder: 'evento ou pré-condição',
+        then: 'ENTÃO o sistema DEVE',
+        behaviorPlaceholder: 'comportamento observável',
+        addCriterion: 'Adicionar critério',
+        removeCriterion: 'Remover critério',
+        noStories: 'Escreva ao menos uma história de usuário na etapa anterior.',
+        performance: 'Desempenho',
+        performancePlaceholder: 'ex.: Lista carrega em menos de 1 s com 10 mil itens',
+        security: 'Segurança',
+        securityPlaceholder: 'ex.: Tokens armazenados com hash',
+        accessibility: 'Acessibilidade',
+        accessibilityPlaceholder: 'ex.: Totalmente utilizável só com teclado (WCAG 2.1 AA)',
+        components: 'Componentes e fluxo de dados',
+        componentsPlaceholder: 'ex.: ResetController → TokenService → Mailer',
+        interfaces: 'Interfaces / API',
+        interfacesPlaceholder: 'ex.: POST /password-reset { email }',
+        rules: 'Regras arquiteturais',
+        rulesPlaceholder: 'ex.: Nunca registrar tokens em log',
+        phase: 'Título da fase',
+        phasePlaceholder: 'Fase {{n}}',
+        addPhase: 'Adicionar fase',
+        removePhase: 'Remover fase',
+        task: 'Tarefa',
+        addTask: 'Adicionar tarefa',
+        removeTask: 'Remover tarefa',
+        suggest: 'Sugerir a partir das histórias e critérios',
+        suggestConfirm: 'Substituir as tarefas atuais pela sugestão?',
+        suggested: 'Sugerido a partir das suas histórias e critérios — edite à vontade.'
+      },
+      hints: {
+        tooShort: 'Bem curto — um pouco mais de contexto ajuda quem vai ler (pelo menos {{min}} caracteres).',
+        vague: '"{{term}}" é vago.',
+        speed: 'Diga quão rápido, ex.: "em menos de 2 s".',
+        ease: 'Torne verificável, ex.: "em no máximo 3 cliques".',
+        improve: 'De quanto para quanto? ex.: "de 5 para 2 passos".',
+        quality: 'Descreva a condição que torna isso verdade, de preferência com um número.',
+        open: 'Liste todos os itens: um agente não adivinha o que "{{term}}" esconde.'
+      },
+      issues: {
+        titleRequired: 'O título é obrigatório.',
+        problemRequired: 'Descreva o problema.',
+        goalRequired: 'Descreva o objetivo e como o sucesso será medido.',
+        scopeInRequired: 'Liste pelo menos um item dentro do escopo.',
+        storyRequired: 'Escreva pelo menos uma história de usuário.',
+        storyIncomplete: 'História {{n}}: preencha "como", "quero" e "para que".',
+        criterionRequired: 'A história {{n}} precisa de pelo menos um critério de aceite.',
+        criterionIncomplete: 'História {{n}}, critério {{m}}: preencha a condição e o comportamento.',
+        taskRequired: 'Adicione pelo menos uma tarefa.'
+      },
+      nav: {
+        back: 'Voltar',
+        next: 'Avançar',
+        skip: 'Pular',
+        generate: 'Criar spec',
+        generating: 'Criando…',
+        editStep: 'Editar'
+      },
+      save: {
+        saving: 'Salvando rascunho…',
+        saved: 'Rascunho salvo',
+        error: 'Rascunho não salvo: {{message}}',
+        conflict: 'Este rascunho foi alterado fora do SpecCraft.',
+        keepMine: 'Manter minha versão',
+        loadDisk: 'Carregar a versão do disco'
+      },
+      review: {
+        intro: 'Nada foi adicionado além das suas respostas. Seções que você pulou ficam marcadas como "A definir" para a lacuna continuar visível.',
+        files: 'Arquivos que serão criados'
+      }
+    },
     errors: {
       required: 'O nome do módulo é obrigatório.',
       tooShort: 'Use pelo menos 2 caracteres.',
@@ -281,6 +456,7 @@ const ptBR: Messages = {
     CONFLICT: 'O arquivo mudou no disco.',
     INVALID_TEMPLATE: 'Template inválido.',
     INVALID_PATH: 'Caminho inválido.',
+    INVALID_DRAFT: 'Rascunho inválido ou ilegível.',
     IO: 'Falha na operação de disco: {{message}}',
     openProject: 'Não foi possível abrir o projeto: {{message}}'
   }
